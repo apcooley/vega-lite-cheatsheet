@@ -1,0 +1,434 @@
+#+TITLE: Vega-Lite Cheatsheet
+#+AUTHOR: Aaron Cooley
+#+LATEX_COMPILER: xelatex
+#+OPTIONS: title:nil toc:nil num:nil
+#+LATEX_CLASS_OPTIONS: [9pt]
+
+#+LATEX_HEADER: \providecommand{\transparent}[1]{}
+#+LATEX_HEADER: \usepackage[letterpaper, landscape, total={10in,7.5in}, top=0.5in, left=0.5in]{geometry}
+#+LATEX_HEADER: \usepackage{multicol}
+#+LATEX_HEADER: \usepackage{tabularx}
+#+LATEX_HEADER: \usepackage{setspace}
+#+LATEX_HEADER: \singlespacing
+#+LATEX_HEADER: \usepackage{fontspec}
+#+LATEX_HEADER: \setmainfont{Calibri}
+#+LATEX_HEADER: \setsansfont{Segoe UI}
+#+LATEX_HEADER: \setmonofont{Consolas}
+#+LATEX_HEADER: \usepackage{enumitem}
+#+LATEX_HEADER: \setlist[itemize]{nosep, topsep=0pt, left=1em}
+#+LATEX_HEADER: \usepackage{graphicx}
+#+LATEX_HEADER: \usepackage[inkscapelatex=false,width=0.9\linewidth]{svg}
+#+LATEX_HEADER: \setkeys{Gin}{width=0.9\linewidth}
+#+LATEX_HEADER: \usepackage{xcolor}
+#+LATEX_HEADER: \usepackage[cache=false]{minted}
+#+LATEX_HEADER: \usemintedstyle{tango}
+#+LATEX_HEADER: \definecolor{canary}{RGB}{255, 255, 204}
+#+LATEX_HEADER: \setminted{fontsize=\fontsize{7pt}{8pt}\selectfont, breaklines, linenos=false, bgcolor=canary}
+#+LATEX_HEADER: \makeatletter\def\FV@ProcessLine#1{\hbox{\strut #1}}\makeatother
+#+LATEX_HEADER: \setlength{\parskip}{0pt}
+#+LATEX_HEADER: \setlength{\parindent}{0pt}
+#+LATEX_HEADER: \usepackage{titlesec}
+#+LATEX_HEADER: \titlespacing*{\section}{0pt}{0.8\baselineskip}{0.5\baselineskip}
+#+LATEX_HEADER: \titlespacing*{\subsection}{0pt}{0.7\baselineskip}{0.4\baselineskip}
+#+LATEX_HEADER: \titlespacing*{\subsubsection}{0pt}{0.6\baselineskip}{0.3\baselineskip}
+#+LATEX_HEADER: \setlist[itemize]{nosep, label=\textbullet, labelindent=0pt, leftmargin=*, itemindent=0pt, listparindent=0pt}
+#+LATEX_HEADER: \usepackage[table]{xcolor}
+#+LATEX_HEADER: \usepackage{booktabs}
+#+LATEX_HEADER: \rowcolors{2}{gray!15}{white}
+#+LATEX_HEADER: \setlength{\intextsep}{0pt}
+#+LATEX_HEADER: \setlength{\textfloatsep}{0pt}
+#+LATEX_HEADER: \setlength{\floatsep}{0pt}
+#+LATEX_HEADER: \setlength{\parskip}{0pt}
+#+LATEX_HEADER: \renewenvironment{center}{\list{}{\leftmargin0pt\rightmargin0pt}\item\relax\centering}{\endlist}
+#+LATEX_HEADER: \definecolor{cobalt}{RGB}{0,71,171}
+#+LATEX_HEADER: \let\oldtexttt\texttt
+#+LATEX_HEADER: \renewcommand{\texttt}[1]{\textcolor{cobalt}{\oldtexttt{#1}}}
+
+
+#+begin_export latex
+\small
+{\Large\bfseries Vega-Lite Cheatsheet \hfill https://vega.github.io/vega-lite/docs/}
+\vspace{0.3em}
+\hrule
+\vspace{0.3em}
+\scriptsize
+\begin{multicols}{4}
+#+end_export
+
+#+begin_src elisp :exports none
+    (setq org-latex-listings 'minted)
+
+    (setq org-latex-image-default-width "\\textwidth")
+
+    (setq org-latex-pdf-process
+          '("latexmk -shell-escape -xelatex -interaction=nonstopmode %f"))
+#+end_src
+
+#+RESULTS:
+| latexmk -shell-escape -xelatex -interaction=nonstopmode %f |
+
+* View
+** Title and subtitle
+#+begin_src json
+  {"title": "My visualization"}
+#+end_src
+#+begin_src json
+  {"title": {"text": "My visualization",
+             "subtitle": "With subtitle"}}
+#+end_src
+** Dimensions
+#+begin_src json
+  {"width": 200, "height": 200}
+#+end_src
+or adjust to page width
+#+begin_src json
+  {"width": "container"}
+#+end_src
+* Data
+In-line
+#+begin_src json
+  {"data": {"values": "<json here>"}}
+#+end_src
+Load from location
+#+begin_src json
+  {"data": {"url": "data/penguins.json"}}
+#+end_src
+In-memory, e.g. PowerBI
+#+begin_src json
+  {"data": {"name": "dataset"}}
+#+end_src
+* Mark
+- Available types are ~bar~, ~circle~, ~square~, ~tick~, ~line~, ~area~, ~point~, ~geoshape~, ~rule~, ~text~, ~boxplot~, ~errorband~, ~errorbar~
+- ~"clip": true~ truncates at edge of axes
+- ~"tooltip": true~ makes tooltip for all encoded fields
+- ~"tooltip": {"content": "data"}}~ for *all fields*
+** Encoding
+Channels for visualizing data. Includes ~x~, ~y~, ~x1~, ~y1~, ~x2~, ~y2~, ~xOffset~, ~yOffset~, ~x2Offset~, ~y2Offset~, ~width~, ~height~, ~color~, ~fill~, ~stroke~, ~opacity~, ~fillOpacity~, ~strokeOpacity~, ~shape~, ~size~, ~strokeDash~, ~strokeWidth~, ~theta~, ~radius~, ~innerRadius~, and ~style~ (customizable).
+** Bar
+*Simple bar chart*
+#+begin_src json
+  {"data": {"url": "data/penguins.json"},
+   "height": 100,
+   "mark": "bar",
+   "encoding": {
+    "x": {"aggregate": "mean",
+          "field": "Body Mass (g)"},
+    "y": {"field": "Species",
+          "type": "nominal"}}}
+#+end_src
+#+attr_latex: :width 0.9\linewidth :float nil
+[[file:img/bar2.svg]]
+*Stacked bar chart*
+#+begin_src json
+  {"encoding": {
+   "x": {"aggregate": "count"},
+   "y": {"field": "Species",
+         "type": "nominal"},
+   "color": {"field": "Island",
+             "type": "nominal"}}}
+#+end_src
+#+attr_latex: :width 0.9\linewidth :float nil
+[[file:img/bar3.svg]]
+*Normalized bar chart (each group sums to 100%)*
+#+begin_src json
+  "x": {"aggregate": "count",
+        "stack": "normalize"}
+#+end_src
+#+attr_latex: :width 0.9\linewidth :float nil
+[[file:img/bar4.svg]]
+*Grouped bar chart*
+#+begin_src json
+   "encoding": {
+    "x": {"field": "Species",
+          "axis": {"labelAngle": 0}},
+    "y": {"aggregate": "count"},
+    "color": {"field": "Island"},
+    "xOffset": {"field":"Island"}}
+#+end_src
+#+attr_latex: :width 0.9\linewidth :float nil
+[[file:img/bar5.svg]]
+*Histogram*
+#+begin_src json
+  {"encoding": {
+   "x": {"bin": true,
+         "field": "Body Mass (g)",
+         "axis": {"labelFlush": false}},
+   "y": {"aggregate": "count"}}}
+#+end_src
+#+attr_latex: :width 0.9\linewidth :float nil
+[[file:img/bar6.svg]]
+** Line
+- For a line with points, use ~{"mark": {"type": "line", "point": true}}~
+*Simple line chart*
+#+begin_src json
+  {"data":
+   {"url": "data/seattle-weather.csv"},
+   "mark": "line",
+   "height": 100, "width": 300,
+   "encoding": {
+    "x": {"field": "date",
+          "type": "temporal"},
+    "y": {"field": "temp_max",
+          "type": "quantitative",
+          "title": "Max temperature"}}}
+#+end_src
+#+attr_latex: :width 0.9\linewidth :float nil
+[[file:img/line1.svg]]
+*Multiple lines in different colors*
+#+begin_src json
+  {"encoding": {
+   "x": {"field": "date",
+         "type": "temporal",
+         "timeUnit": "dayofyear"},
+   "y": {"field": "temp_max",
+         "type": "quantitative",
+         "title": "Max temperature"},
+   "color": {"field": "date",
+             "type": "nominal",
+             "timeUnit": "year"}}}
+#+end_src
+#+attr_latex: :width 0.9\linewidth :float nil
+[[file:img/line2.svg]]
+** Point
+*Scatterplot*
+#+begin_src json
+  {"data": {"url": "data/cars.json"},
+   "height": 100,
+   "mark": "point",
+   "encoding": {
+    "x": {"field": "Horsepower",
+          "type": "quantitative"},
+    "y": {"field": "Miles_per_Gallon",
+          "type": "quantitative"}}}
+#+end_src
+#+attr_latex: :width 0.9\linewidth :float nil
+[[file:img/point1.svg]]
+See also: ~square~, ~circle~
+** Area
+*Area chart*
+#+begin_src json
+  {"data": {"url": "data/penguins.json"},
+   "height": 100,
+   "mark": "area",
+   "encoding": {
+    "x": {"bin": true,
+          "field": "Body Mass (g)"},
+    "y": {"aggregate": "count"},
+    "color": {"field": "Species"}}}
+#+end_src
+#+attr_latex: :width 0.9\linewidth :float nil
+[[file:img/area1.svg]]
+*Density plot*
+#+begin_src json
+  {"data": {"url": "data/penguins.json"},
+   "height": 100,
+   "transform": [{
+    "density": "Body Mass (g)",
+    "groupby": ["Species"],
+    "bandwidth": 250}],
+   "mark": {"type": "area", "opacity": 0.6},
+   "encoding": {
+    "x": {"field": "value",
+          "title": "Body Mass (g)",
+          "type": "quantitative"},
+    "y": {"field": "density",
+          "type": "quantitative",
+          "stack": false},
+    "color": {"field": "Species"}}}
+#+end_src
+#+attr_latex: :width 0.9\linewidth :float nil
+[[file:img/area2.svg]]
+** Arc
+#+begin_src json
+  {"data": {"url": "data/cars.json"},
+   "height": 100,
+   "mark": "arc",
+   "encoding": {
+    "color": {"field": "Origin"},
+    "theta": {"aggregate": "count"}}}
+#+end_src
+#+attr_latex: :width 0.9\linewidth :float nil
+[[file:img/arc1.svg]]
+** Type
+NOTE: Getting type wrong is the most common user error!
+- ~nominal~: categorical (default)
+- ~quantitative~: numeric
+- ~temporal~: date or time
+- ~ordinal~: categorical but with inherent order
+** Format
+- Formatting can be applied inside ~axis~ and ~tooltip~ objects
+- Uses [[https://d3js.org/d3-format][D3 formatting]] syntax
+- Examples:
+#+attr_latex: :environment tabularx :width \linewidth :align lXr :center nil
+| Format | Description                            |    Result |
+|--------+----------------------------------------+-----------|
+| ~.2f~    | Fixed 2 decimal places                 |   1234.56 |
+| ~,.2f~   | Fixed 2 decimals + commas              |  1,234.56 |
+| ~$,.2f~  | Dollars & cents + commas               | $1,234.56 |
+| ~%y~     | year (last 2)                          |        25 |
+| ~%Y~     | year                                   |      2025 |
+| ~%m~     | month number                           |        04 |
+| ~%b~     | month name short                       |       Apr |
+| ~%B~     | month name                             |     April |
+| ~%d~     | day (01-31)                            |        07 |
+| ~%e~     | day (1-31)                             |         7 |
+| ~%a~     | weekday short                          |       Mon |
+| ~%A~     | weekday                                |    Monday |
+** Scale
+- ~domain~: set the minimum/maximum values of the axis; add ~{"clip": true}~ to the ~mark~ to remove values outside the domain
+- ~range~: set specific colors, shapes, strokeDash types for a ~nominal~ scale, or a min/max value for a ~quantitative~ scale
+- ~rangeMin~, ~rangeMax~: set a minimum/maximum effective value for visualization
+- ~scheme~: color scheme to use within a color scale (see [[https://vega.github.io/vega/docs/schemes/#reference][Vega scheme reference]])
+- ~type~: ~linear~ (default), ~pow~, ~sqrt~, ~log~, and ~symlog~. ~log~ defaults to base 10 but can be customized e.g. ~{"scale": {"type": "log", "base": 2}}~
+- ~zero~: anchors the scale or axis to 0 (default ~true~)
+** Sort
+- By field, e.g. ~{"x": {"field": "Sales", "sort": "descending"}}~
+- Custom sort for ~nominal~ fields with an array, e.g. ~{"sort": ["B", "A", "C"]}~
+- By another field, aggregation, or channel, e.g.
+  - ~{"sort": {"field": "age"}}~ (ascending by ~"age"~)
+  - ~{"sort": "-x"}~ (descending by data in ~"x"~)
+** Value
+Specify a value directly, e.g. ~{"color": {"value": "yellow"}}~. Can also be done inside the ~mark~ property.
+* Composition
+** Facet
+Split a data set into smaller facets (windows/sub-graphs/trellis plots) each containing a subset of the data. Can be used as a top level form with ~spec~, or as an ~encoding~ channel.
+- ~column~: field to use as column separator (horizontal faceting)
+- ~row~: field to use as row separator (vertical faceting)
+- ~field~: field to use for wrapping facet
+- ~columns~: number of columns before facet wraps
+#+begin_src json
+  {"data": {"url": "data/cars.json"},
+   "facet": {"column": {"field": "Origin"}},
+   "spec": {
+    "width": 100, "height": 100,
+    "mark": "point",
+    "encoding": {
+     "x": {"field": "Horsepower",
+           "type": "quantitative"},
+     "y": {"field": "Miles_per_Gallon",
+           "type": "quantitative",
+           "title": "Efficiency (MPG)"}}}}
+#+end_src
+#+attr_latex: :width 0.9\linewidth :float nil
+[[file:img/facet.svg]]
+As a shortcut, you can use ~column~, ~row~, or ~facet~ (wrapping) directly inside ~encoding~ for column field
+** Repeat
+Similar to ~facet~ but instead of showing different subsets of data, shows different ~field~ in each encoding.
+#+begin_src json
+  {"data": {"url": "data/cars.json"},
+   "repeat": ["Miles_per_Gallon", "Weight_in_lbs", "Acceleration"],
+   "spec": {
+    "width": 100, "height": 100,
+    "mark": "point",
+    "encoding": {
+     "x": {"field": "Horsepower",
+           "type": "quantitative"},
+     "y": {"field": {"repeat": "repeat"},
+           "type": "quantitative"},
+     "color": {"field": "Origin"}}}}
+#+end_src
+#+attr_latex: :width 0.9\linewidth :float nil
+[[file:img/repeat1.svg]]
+** Concat
+Juxtapose multiple views into a single visualization. Unlike ~facet~ and ~repeat~, ~spec~ doesn't need to be consistent across views.
+- ~hconcat~: horizontal concatenation
+- ~vconcat~: vertical concatenation
+- ~concat~: wrappable concatenation
+** Layer
+Superimpose marks on top of one another.
+#+begin_src json
+  {"data": {"url": "data/penguins.json"},
+   "width": 300, "height": 100,
+   "layer": [
+    {"mark": "bar",
+     "encoding": {
+      "x": {"field": "Body Mass (g)",
+            "aggregate": "mean"},
+      "y": {"field": "Species",
+            "type": "nominal"}}},
+    {"mark": {"type": "errorbar",
+              "extent": "ci"},
+     "encoding": {
+      "x": {"field": "Body Mass (g)",
+            "type": "quantitative"},
+      "y": {"field": "Species",
+            "type": "nominal"}}}]}
+#+end_src
+#+attr_latex: :width 0.9\linewidth :float nil
+[[file:img/layer1.svg]]
+** Resolve
+Specifies the scales for the axes of composed views. By default, axes are shared across views. Override by setting an axis to ~"independent"~, e.g.:
+#+begin_src json
+{"resolve": {"axis": {"x": "independent", "y": "independent"}}}
+#+end_src
+* Transform
+Preprocess data before displaying it. Transforms include ~aggregate~, ~bin~, ~calculate~, ~density~, ~extent~, ~filter~, ~flatten~, ~fold~, ~impute~, ~loess~, ~lookup~, ~pivot~, ~quantile~, ~regression~, ~sample~, ~stack~, ~timeUnit~, and ~window~.
+** Aggregate and Join Aggregate
+~aggregate~ combines multiple rows into an aggregate, usually with grouping
+View or mark level example
+#+begin_src json
+  {"transform": [
+   {"aggregate": [
+    {"op": "mean", "field": "Acceleration",
+     "as": "mean_acc"}],
+    "groupby": ["Cylinders"]}]}
+#+end_src
+Encoding channel example
+#+begin_src json
+  {"encoding": {
+   "x": {"field": "Origin"},
+   "y": {"aggregate": "mean",
+         "field": "Acceleration"}}}
+#+end_src
+- Available aggregations: ~count~, ~valid~, ~values~, ~missing~, ~distinct~, ~sum~, ~product~, ~mean~, ~average~, ~variance~, ~variancep~, ~stdev~, ~stdevp~, ~stderr~, ~median~, ~q1~, ~q3~, ~ci0~, ~ci1~, ~min~, ~max~, ~argmin~, ~argmax~
+- ~joinaggregate~ works like ~aggregate~ but instead of reducing the number of rows in the dataset, it adds the resulting field to all rows (by group). Can be used e.g. to calculate total sales of a store as a percentage of the region.
+** Bin
+Binning splits a field into groups of equal magnitude, e.g. binning weight in 10 kg groups. Useful for creating histograms.
+#+begin_src json
+  {"encoding": {
+    "x": {"bin": true,
+          "field": "IMDB Rating"},
+    "y": {"aggregate": "count"}}}
+#+end_src
+** Calculate
+- Create a new field by applying a calculation to other fields
+- Uses a subset of JavaScript syntax defined in the [[https://vega.github.io/vega/docs/expressions/][Vega Expression Language]]
+- Refer to columns with ~datum.columnName~ or ~datum['Column Name']~
+#+begin_src json
+  {"transform": [
+   {"calculate": "datum.temp_max - datum.temp_min", "as": "temp_diff"}]}
+#+end_src
+** Filter
+- Using an expression, e.g. ~{"filter": "datum.Species == 'Gentoo'"}~
+- Using a predicate, e.g. ~{"filter": {"field": "Species", "equal": "Gentoo"}}~
+  - Predicates include ~equal~, ~lt~, ~lte~, ~gt~, ~gte~, ~range~, ~oneOf~, ~valid~
+- Predicates and expressions can be combined with ~and~, ~or~, and ~not~
+** Fold and Pivot
+~fold~ takes a wide dataset and makes it taller by collapsing columns into pairs of ~key~ and ~value~
+#+begin_src json
+  {"transform": [
+   {"fold": ["temp_min", "temp_max"]}]}
+#+end_src
+~pivot~ takes a tall dataset and makes it wider by converting key-value pairs into columns
+#+begin_src json
+  {"transform": [
+   "pivot": "key",
+   "groupby": ["column1", "column2"],
+   "value": "value"]}
+#+end_src
+** Window
+Allows for running or rolling calculations. This example calculates the 5-year rolling average fuel efficiency.
+#+begin_src json
+  {"transform": [
+   {"filter": "datum.Miles_per_Gallon !== null"},
+   {"timeUnit": "year", "field": "Year",
+    "as": "year"},
+   {"window": [{"op": "mean",
+                "field": "Miles_per_Gallon",
+                "as": "Average_MPG"}],
+    "sort": [{"field": "year",
+              "order": "ascending"}],
+    "frame": [-5, 0]}]}
+#+end_src
+Set ~frame~ to ~[null, 0]~ for an unbounded running average.
+#+LATEX: \end{multicols}

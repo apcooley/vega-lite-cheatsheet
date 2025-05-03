@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "weasyprint": "^0.1.7"
+  }
+}

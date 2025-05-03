@@ -1,0 +1,504 @@
+% Created 2025-04-23 Wed 19:09
+% Intended LaTeX compiler: xelatex
+\documentclass[9pt]{article}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{capt-of}
+\usepackage{hyperref}
+\providecommand{\transparent}[1]{}
+\usepackage[letterpaper, landscape, total={10in,7.5in}, top=0.5in, left=0.5in]{geometry}
+\usepackage{multicol}
+\usepackage{tabularx}
+\usepackage{setspace}
+\singlespacing
+\usepackage{fontspec}
+\setmainfont{Calibri}
+\setsansfont{Segoe UI}
+\setmonofont{Consolas}
+\usepackage{enumitem}
+\setlist[itemize]{nosep, topsep=0pt, left=1em}
+\usepackage{graphicx}
+\usepackage[inkscapelatex=false,width=0.9\linewidth]{svg}
+\setkeys{Gin}{width=0.9\linewidth}
+\usepackage{xcolor}
+\usepackage[cache=false]{minted}
+\usemintedstyle{tango}
+\definecolor{canary}{RGB}{255, 255, 204}
+\setminted{fontsize=\fontsize{7pt}{8pt}\selectfont, breaklines, linenos=false, bgcolor=canary}
+\makeatletter\def\FV@ProcessLine#1{\hbox{\strut #1}}\makeatother
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{0pt}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{0.8\baselineskip}{0.5\baselineskip}
+\titlespacing*{\subsection}{0pt}{0.7\baselineskip}{0.4\baselineskip}
+\titlespacing*{\subsubsection}{0pt}{0.6\baselineskip}{0.3\baselineskip}
+\setlist[itemize]{nosep, label=\textbullet, labelindent=0pt, leftmargin=*, itemindent=0pt, listparindent=0pt}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\rowcolors{2}{gray!15}{white}
+\setlength{\intextsep}{0pt}
+\setlength{\textfloatsep}{0pt}
+\setlength{\floatsep}{0pt}
+\setlength{\parskip}{0pt}
+\renewenvironment{center}{\list{}{\leftmargin0pt\rightmargin0pt}\item\relax\centering}{\endlist}
+\definecolor{cobalt}{RGB}{0,71,171}
+\let\oldtexttt\texttt
+\renewcommand{\texttt}[1]{\textcolor{cobalt}{\oldtexttt{#1}}}
+\author{Aaron Cooley}
+\date{\today}
+\title{Vega-Lite Cheatsheet}
+\hypersetup{
+ pdfauthor={Aaron Cooley},
+ pdftitle={Vega-Lite Cheatsheet},
+ pdfkeywords={},
+ pdfsubject={},
+ pdfcreator={Emacs 30.1 (Org mode 9.7.11)}, 
+ pdflang={English}}
+\begin{document}
+
+\small
+{\Large\bfseries Vega-Lite Cheatsheet \hfill https://vega.github.io/vega-lite/docs/}
+\vspace{0.3em}
+\hrule
+\vspace{0.3em}
+\scriptsize
+\begin{multicols}{4}
+\section*{View}
+\label{sec:org4a89f30}
+\subsection*{Title and subtitle}
+\label{sec:org6ff39f0}
+\begin{minted}[]{json}
+{"title": "My visualization"}
+\end{minted}
+\begin{minted}[]{json}
+{"title": {"text": "My visualization",
+           "subtitle": "With subtitle"}}
+\end{minted}
+\subsection*{Dimensions}
+\label{sec:org9e1c7c8}
+\begin{minted}[]{json}
+{"width": 200, "height": 200}
+\end{minted}
+or adjust to page width
+\begin{minted}[]{json}
+{"width": "container"}
+\end{minted}
+\section*{Data}
+\label{sec:org05a51b3}
+In-line
+\begin{minted}[]{json}
+{"data": {"values": "<json here>"}}
+\end{minted}
+Load from location
+\begin{minted}[]{json}
+{"data": {"url": "data/penguins.json"}}
+\end{minted}
+In-memory, e.g. PowerBI
+\begin{minted}[]{json}
+{"data": {"name": "dataset"}}
+\end{minted}
+\section*{Mark}
+\label{sec:org7c3e6a8}
+\begin{itemize}
+\item Available types are \texttt{bar}, \texttt{circle}, \texttt{square}, \texttt{tick}, \texttt{line}, \texttt{area}, \texttt{point}, \texttt{geoshape}, \texttt{rule}, \texttt{text}, \texttt{boxplot}, \texttt{errorband}, \texttt{errorbar}
+\item \texttt{"clip": true} truncates at edge of axes
+\item \texttt{"tooltip": true} makes tooltip for all encoded fields
+\item \texttt{"tooltip": \{"content": "data"\}\}} for \textbf{all fields}
+\end{itemize}
+\subsection*{Encoding}
+\label{sec:org884d6eb}
+Channels for visualizing data. Includes \texttt{x}, \texttt{y}, \texttt{x1}, \texttt{y1}, \texttt{x2}, \texttt{y2}, \texttt{xOffset}, \texttt{yOffset}, \texttt{x2Offset}, \texttt{y2Offset}, \texttt{width}, \texttt{height}, \texttt{color}, \texttt{fill}, \texttt{stroke}, \texttt{opacity}, \texttt{fillOpacity}, \texttt{strokeOpacity}, \texttt{shape}, \texttt{size}, \texttt{strokeDash}, \texttt{strokeWidth}, \texttt{theta}, \texttt{radius}, \texttt{innerRadius}, and \texttt{style} (customizable).
+\subsection*{Bar}
+\label{sec:org273f451}
+\textbf{Simple bar chart}
+\begin{minted}[]{json}
+{"data": {"url": "data/penguins.json"},
+ "height": 100,
+ "mark": "bar",
+ "encoding": {
+  "x": {"aggregate": "mean",
+        "field": "Body Mass (g)"},
+  "y": {"field": "Species",
+        "type": "nominal"}}}
+\end{minted}
+\begin{center}
+\includesvg[width=0.9\linewidth]{img/bar2}
+\end{center}
+\textbf{Stacked bar chart}
+\begin{minted}[]{json}
+{"encoding": {
+ "x": {"aggregate": "count"},
+ "y": {"field": "Species",
+       "type": "nominal"},
+ "color": {"field": "Island",
+           "type": "nominal"}}}
+\end{minted}
+\begin{center}
+\includesvg[width=0.9\linewidth]{img/bar3}
+\end{center}
+\textbf{Normalized bar chart (each group sums to 100\%)}
+\begin{minted}[]{json}
+"x": {"aggregate": "count",
+      "stack": "normalize"}
+\end{minted}
+\begin{center}
+\includesvg[width=0.9\linewidth]{img/bar4}
+\end{center}
+\textbf{Grouped bar chart}
+\begin{minted}[]{json}
+"encoding": {
+ "x": {"field": "Species",
+       "axis": {"labelAngle": 0}},
+ "y": {"aggregate": "count"},
+ "color": {"field": "Island"},
+ "xOffset": {"field":"Island"}}
+\end{minted}
+\begin{center}
+\includesvg[width=0.9\linewidth]{img/bar5}
+\end{center}
+\textbf{Histogram}
+\begin{minted}[]{json}
+{"encoding": {
+ "x": {"bin": true,
+       "field": "Body Mass (g)",
+       "axis": {"labelFlush": false}},
+ "y": {"aggregate": "count"}}}
+\end{minted}
+\begin{center}
+\includesvg[width=0.9\linewidth]{img/bar6}
+\end{center}
+\subsection*{Line}
+\label{sec:org5b7bbb9}
+\begin{itemize}
+\item For a line with points, use \texttt{\{"mark": \{"type": "line", "point": true\}\}}
+\end{itemize}
+\textbf{Simple line chart}
+\begin{minted}[]{json}
+{"data":
+ {"url": "data/seattle-weather.csv"},
+ "mark": "line",
+ "height": 100, "width": 300,
+ "encoding": {
+  "x": {"field": "date",
+        "type": "temporal"},
+  "y": {"field": "temp_max",
+        "type": "quantitative",
+        "title": "Max temperature"}}}
+\end{minted}
+\begin{center}
+\includesvg[width=0.9\linewidth]{img/line1}
+\end{center}
+\textbf{Multiple lines in different colors}
+\begin{minted}[]{json}
+{"encoding": {
+ "x": {"field": "date",
+       "type": "temporal",
+       "timeUnit": "dayofyear"},
+ "y": {"field": "temp_max",
+       "type": "quantitative",
+       "title": "Max temperature"},
+ "color": {"field": "date",
+           "type": "nominal",
+           "timeUnit": "year"}}}
+\end{minted}
+\begin{center}
+\includesvg[width=0.9\linewidth]{img/line2}
+\end{center}
+\subsection*{Point}
+\label{sec:org7fcb550}
+\textbf{Scatterplot}
+\begin{minted}[]{json}
+{"data": {"url": "data/cars.json"},
+ "height": 100,
+ "mark": "point",
+ "encoding": {
+  "x": {"field": "Horsepower",
+        "type": "quantitative"},
+  "y": {"field": "Miles_per_Gallon",
+        "type": "quantitative"}}}
+\end{minted}
+\begin{center}
+\includesvg[width=0.9\linewidth]{img/point1}
+\end{center}
+See also: \texttt{square}, \texttt{circle}
+\subsection*{Area}
+\label{sec:orga155670}
+\textbf{Area chart}
+\begin{minted}[]{json}
+{"data": {"url": "data/penguins.json"},
+ "height": 100,
+ "mark": "area",
+ "encoding": {
+  "x": {"bin": true,
+        "field": "Body Mass (g)"},
+  "y": {"aggregate": "count"},
+  "color": {"field": "Species"}}}
+\end{minted}
+\begin{center}
+\includesvg[width=0.9\linewidth]{img/area1}
+\end{center}
+\textbf{Density plot}
+\begin{minted}[]{json}
+{"data": {"url": "data/penguins.json"},
+ "height": 100,
+ "transform": [{
+  "density": "Body Mass (g)",
+  "groupby": ["Species"],
+  "bandwidth": 250}],
+ "mark": {"type": "area", "opacity": 0.6},
+ "encoding": {
+  "x": {"field": "value",
+        "title": "Body Mass (g)",
+        "type": "quantitative"},
+  "y": {"field": "density",
+        "type": "quantitative",
+        "stack": false},
+  "color": {"field": "Species"}}}
+\end{minted}
+\begin{center}
+\includesvg[width=0.9\linewidth]{img/area2}
+\end{center}
+\subsection*{Arc}
+\label{sec:org7415c63}
+\begin{minted}[]{json}
+{"data": {"url": "data/cars.json"},
+ "height": 100,
+ "mark": "arc",
+ "encoding": {
+  "color": {"field": "Origin"},
+  "theta": {"aggregate": "count"}}}
+\end{minted}
+\begin{center}
+\includesvg[width=0.9\linewidth]{img/arc1}
+\end{center}
+\subsection*{Type}
+\label{sec:org96ff20f}
+NOTE: Getting type wrong is the most common user error!
+\begin{itemize}
+\item \texttt{nominal}: categorical (default)
+\item \texttt{quantitative}: numeric
+\item \texttt{temporal}: date or time
+\item \texttt{ordinal}: categorical but with inherent order
+\end{itemize}
+\subsection*{Format}
+\label{sec:orgc3fa1d5}
+\begin{itemize}
+\item Formatting can be applied inside \texttt{axis} and \texttt{tooltip} objects
+\item Uses \href{https://d3js.org/d3-format}{D3 formatting} syntax
+\item Examples:
+\end{itemize}
+\begin{tabularx}{\linewidth}{lXr}
+Format & Description & Result\\
+\hline
+\texttt{.2f} & Fixed 2 decimal places & 1234.56\\
+\texttt{,.2f} & Fixed 2 decimals + commas & 1,234.56\\
+\texttt{\$,.2f} & Dollars \& cents + commas & \$1,234.56\\
+\texttt{\%y} & year (last 2) & 25\\
+\texttt{\%Y} & year & 2025\\
+\texttt{\%m} & month number & 04\\
+\texttt{\%b} & month name short & Apr\\
+\texttt{\%B} & month name & April\\
+\texttt{\%d} & day (01-31) & 07\\
+\texttt{\%e} & day (1-31) & 7\\
+\texttt{\%a} & weekday short & Mon\\
+\texttt{\%A} & weekday & Monday\\
+\end{tabularx}
+\subsection*{Scale}
+\label{sec:org5653796}
+\begin{itemize}
+\item \texttt{domain}: set the minimum/maximum values of the axis; add \texttt{\{"clip": true\}} to the \texttt{mark} to remove values outside the domain
+\item \texttt{range}: set specific colors, shapes, strokeDash types for a \texttt{nominal} scale, or a min/max value for a \texttt{quantitative} scale
+\item \texttt{rangeMin}, \texttt{rangeMax}: set a minimum/maximum effective value for visualization
+\item \texttt{scheme}: color scheme to use within a color scale (see \href{https://vega.github.io/vega/docs/schemes/\#reference}{Vega scheme reference})
+\item \texttt{type}: \texttt{linear} (default), \texttt{pow}, \texttt{sqrt}, \texttt{log}, and \texttt{symlog}. \texttt{log} defaults to base 10 but can be customized e.g. \texttt{\{"scale": \{"type": "log", "base": 2\}\}}
+\item \texttt{zero}: anchors the scale or axis to 0 (default \texttt{true})
+\end{itemize}
+\subsection*{Sort}
+\label{sec:org06fa54a}
+\begin{itemize}
+\item By field, e.g. \texttt{\{"x": \{"field": "Sales", "sort": "descending"\}\}}
+\item Custom sort for \texttt{nominal} fields with an array, e.g. \texttt{\{"sort": ["B", "A", "C"]\}}
+\item By another field, aggregation, or channel, e.g.
+\begin{itemize}
+\item \texttt{\{"sort": \{"field": "age"\}\}} (ascending by \texttt{"age"})
+\item \texttt{\{"sort": "-x"\}} (descending by data in \texttt{"x"})
+\end{itemize}
+\end{itemize}
+\subsection*{Value}
+\label{sec:org6c6a8ed}
+Specify a value directly, e.g. \texttt{\{"color": \{"value": "yellow"\}\}}. Can also be done inside the \texttt{mark} property.
+\section*{Composition}
+\label{sec:org39790e4}
+\subsection*{Facet}
+\label{sec:org15d01fb}
+Split a data set into smaller facets (windows/sub-graphs/trellis plots) each containing a subset of the data. Can be used as a top level form with \texttt{spec}, or as an \texttt{encoding} channel.
+\begin{itemize}
+\item \texttt{column}: field to use as column separator (horizontal faceting)
+\item \texttt{row}: field to use as row separator (vertical faceting)
+\item \texttt{field}: field to use for wrapping facet
+\item \texttt{columns}: number of columns before facet wraps
+\end{itemize}
+\begin{minted}[]{json}
+{"data": {"url": "data/cars.json"},
+ "facet": {"column": {"field": "Origin"}},
+ "spec": {
+  "width": 100, "height": 100,
+  "mark": "point",
+  "encoding": {
+   "x": {"field": "Horsepower",
+         "type": "quantitative"},
+   "y": {"field": "Miles_per_Gallon",
+         "type": "quantitative",
+         "title": "Efficiency (MPG)"}}}}
+\end{minted}
+\begin{center}
+\includesvg[width=0.9\linewidth]{img/facet}
+\end{center}
+As a shortcut, you can use \texttt{column}, \texttt{row}, or \texttt{facet} (wrapping) directly inside \texttt{encoding} for column field
+\subsection*{Repeat}
+\label{sec:orge020194}
+Similar to \texttt{facet} but instead of showing different subsets of data, shows different \texttt{field} in each encoding.
+\begin{minted}[]{json}
+{"data": {"url": "data/cars.json"},
+ "repeat": ["Miles_per_Gallon", "Weight_in_lbs", "Acceleration"],
+ "spec": {
+  "width": 100, "height": 100,
+  "mark": "point",
+  "encoding": {
+   "x": {"field": "Horsepower",
+         "type": "quantitative"},
+   "y": {"field": {"repeat": "repeat"},
+         "type": "quantitative"},
+   "color": {"field": "Origin"}}}}
+\end{minted}
+\begin{center}
+\includesvg[width=0.9\linewidth]{img/repeat1}
+\end{center}
+\subsection*{Concat}
+\label{sec:org1083872}
+Juxtapose multiple views into a single visualization. Unlike \texttt{facet} and \texttt{repeat}, \texttt{spec} doesn't need to be consistent across views.
+\begin{itemize}
+\item \texttt{hconcat}: horizontal concatenation
+\item \texttt{vconcat}: vertical concatenation
+\item \texttt{concat}: wrappable concatenation
+\end{itemize}
+\subsection*{Layer}
+\label{sec:orgf9e9433}
+Superimpose marks on top of one another.
+\begin{minted}[]{json}
+{"data": {"url": "data/penguins.json"},
+ "width": 300, "height": 100,
+ "layer": [
+  {"mark": "bar",
+   "encoding": {
+    "x": {"field": "Body Mass (g)",
+          "aggregate": "mean"},
+    "y": {"field": "Species",
+          "type": "nominal"}}},
+  {"mark": {"type": "errorbar",
+            "extent": "ci"},
+   "encoding": {
+    "x": {"field": "Body Mass (g)",
+          "type": "quantitative"},
+    "y": {"field": "Species",
+          "type": "nominal"}}}]}
+\end{minted}
+\begin{center}
+\includesvg[width=0.9\linewidth]{img/layer1}
+\end{center}
+\subsection*{Resolve}
+\label{sec:org5911980}
+Specifies the scales for the axes of composed views. By default, axes are shared across views. Override by setting an axis to \texttt{"independent"}, e.g.:
+\begin{minted}[]{json}
+{"resolve": {"axis": {"x": "independent", "y": "independent"}}}
+\end{minted}
+\section*{Transform}
+\label{sec:org7f12000}
+Preprocess data before displaying it. Transforms include \texttt{aggregate}, \texttt{bin}, \texttt{calculate}, \texttt{density}, \texttt{extent}, \texttt{filter}, \texttt{flatten}, \texttt{fold}, \texttt{impute}, \texttt{loess}, \texttt{lookup}, \texttt{pivot}, \texttt{quantile}, \texttt{regression}, \texttt{sample}, \texttt{stack}, \texttt{timeUnit}, and \texttt{window}.
+\subsection*{Aggregate and Join Aggregate}
+\label{sec:orgabd8ac3}
+\texttt{aggregate} combines multiple rows into an aggregate, usually with grouping
+View or mark level example
+\begin{minted}[]{json}
+{"transform": [
+ {"aggregate": [
+  {"op": "mean", "field": "Acceleration",
+   "as": "mean_acc"}],
+  "groupby": ["Cylinders"]}]}
+\end{minted}
+Encoding channel example
+\begin{minted}[]{json}
+{"encoding": {
+ "x": {"field": "Origin"},
+ "y": {"aggregate": "mean",
+       "field": "Acceleration"}}}
+\end{minted}
+\begin{itemize}
+\item Available aggregations: \texttt{count}, \texttt{valid}, \texttt{values}, \texttt{missing}, \texttt{distinct}, \texttt{sum}, \texttt{product}, \texttt{mean}, \texttt{average}, \texttt{variance}, \texttt{variancep}, \texttt{stdev}, \texttt{stdevp}, \texttt{stderr}, \texttt{median}, \texttt{q1}, \texttt{q3}, \texttt{ci0}, \texttt{ci1}, \texttt{min}, \texttt{max}, \texttt{argmin}, \texttt{argmax}
+\item \texttt{joinaggregate} works like \texttt{aggregate} but instead of reducing the number of rows in the dataset, it adds the resulting field to all rows (by group). Can be used e.g. to calculate total sales of a store as a percentage of the region.
+\end{itemize}
+\subsection*{Bin}
+\label{sec:orga4a33cb}
+Binning splits a field into groups of equal magnitude, e.g. binning weight in 10 kg groups. Useful for creating histograms.
+\begin{minted}[]{json}
+{"encoding": {
+  "x": {"bin": true,
+        "field": "IMDB Rating"},
+  "y": {"aggregate": "count"}}}
+\end{minted}
+\subsection*{Calculate}
+\label{sec:org1045946}
+\begin{itemize}
+\item Create a new field by applying a calculation to other fields
+\item Uses a subset of JavaScript syntax defined in the \href{https://vega.github.io/vega/docs/expressions/}{Vega Expression Language}
+\item Refer to columns with \texttt{datum.columnName} or \texttt{datum['Column Name']}
+\end{itemize}
+\begin{minted}[]{json}
+{"transform": [
+ {"calculate": "datum.temp_max - datum.temp_min", "as": "temp_diff"}]}
+\end{minted}
+\subsection*{Filter}
+\label{sec:org6708336}
+\begin{itemize}
+\item Using an expression, e.g. \texttt{\{"filter": "datum.Species == 'Gentoo'"\}}
+\item Using a predicate, e.g. \texttt{\{"filter": \{"field": "Species", "equal": "Gentoo"\}\}}
+\begin{itemize}
+\item Predicates include \texttt{equal}, \texttt{lt}, \texttt{lte}, \texttt{gt}, \texttt{gte}, \texttt{range}, \texttt{oneOf}, \texttt{valid}
+\end{itemize}
+\item Predicates and expressions can be combined with \texttt{and}, \texttt{or}, and \texttt{not}
+\end{itemize}
+\subsection*{Fold and Pivot}
+\label{sec:org6fe7754}
+\texttt{fold} takes a wide dataset and makes it taller by collapsing columns into pairs of \texttt{key} and \texttt{value}
+\begin{minted}[]{json}
+{"transform": [
+ {"fold": ["temp_min", "temp_max"]}]}
+\end{minted}
+\texttt{pivot} takes a tall dataset and makes it wider by converting key-value pairs into columns
+\begin{minted}[]{json}
+{"transform": [
+ "pivot": "key",
+ "groupby": ["column1", "column2"],
+ "value": "value"]}
+\end{minted}
+\subsection*{Window}
+\label{sec:org7fa4c62}
+Allows for running or rolling calculations. This example calculates the 5-year rolling average fuel efficiency.
+\begin{minted}[]{json}
+{"transform": [
+ {"filter": "datum.Miles_per_Gallon !== null"},
+ {"timeUnit": "year", "field": "Year",
+  "as": "year"},
+ {"window": [{"op": "mean",
+              "field": "Miles_per_Gallon",
+              "as": "Average_MPG"}],
+  "sort": [{"field": "year",
+            "order": "ascending"}],
+  "frame": [-5, 0]}]}
+\end{minted}
+Set \texttt{frame} to \texttt{[null, 0]} for an unbounded running average.
+\end{multicols}
+\end{document}
